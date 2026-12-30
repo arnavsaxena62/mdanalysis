@@ -412,3 +412,13 @@ class TestMemoryReaderModifications(object):
     def test_non_numpy_arr(self, attr):
         with pytest.raises(TypeError):
             mr = MemoryReader(np.zeros((10, 30, 3)), **{attr: "not an array"})
+
+def test_timeseries_atomgroup_subset():
+    # 2 frames, 5 atoms, xyz, with every value different
+    coords = np.arange(30, dtype=np.float32).reshape(2, 5, 3)
+    u = mda.Universe.empty(5, trajectory=True)
+    u.load_new(coords, order="fac")
+
+    result = u.trajectory.timeseries(atomgroup=u.atoms[[1, 3]], order="fac")
+
+    np.testing.assert_array_equal(result, coords[:, [1, 3], :])
